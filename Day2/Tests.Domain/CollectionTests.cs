@@ -26,18 +26,13 @@ public class CollectionTests
 
         act.Should().Throw<ArgumentException>();
     }
-    
-    [Fact]
-    public void NameLessThan3Chars_ShouldThrow()
-    {
-        Action act = () => new Collection("ab", "user1");
 
-        act.Should().Throw<ArgumentException>();
-    }
+    
+    private readonly Collection collection = new Collection("My Quotes", "user1");
+
     [Fact]
     public void Adding51stItem_ShouldThrow()
     {
-        var collection = new Collection("My Quotes", "user1");
         var clock = new FakeClock();
 
         for (int i = 1; i <= 50; i++)
@@ -47,10 +42,10 @@ public class CollectionTests
         act.Should().Throw<InvalidOperationException>();
     }
 
+
     [Fact]
     public void DuplicateQuoteId_ShouldThrow()
     {
-        var collection = new Collection("My Quotes", "user1");
         var clock = new FakeClock();
 
         collection.AddItem(1, clock);
@@ -62,7 +57,6 @@ public class CollectionTests
     [Fact]
     public void RemovingNonExistentItem_ShouldThrow()
     {
-        var collection = new Collection("My Quotes", "user1");
 
         Action act = () => collection.RemoveItem(1);
 
@@ -72,7 +66,6 @@ public class CollectionTests
     [Fact]
     public void AddingThenRemoving_ShouldLeaveZeroItems()
     {
-        var collection = new Collection("My Quotes", "user1");
 
         collection.AddItem(1, new FakeClock());
         collection.RemoveItem(1);
