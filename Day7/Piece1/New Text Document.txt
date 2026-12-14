@@ -1,0 +1,24 @@
+WITH AuthorQuotes AS (
+    SELECT
+        Id,
+        Author,
+        [Text],
+
+        COUNT(*) OVER (
+            PARTITION BY Author
+        ) AS QuoteCount,
+
+        ROW_NUMBER() OVER (
+            PARTITION BY Author
+            ORDER BY Id DESC
+        ) AS RowNum
+
+    FROM dbo.Quotes
+)
+SELECT
+    Author,
+    QuoteCount,
+    [Text] AS MostRecentQuote
+FROM AuthorQuotes
+WHERE RowNum = 1
+ORDER BY Author;
