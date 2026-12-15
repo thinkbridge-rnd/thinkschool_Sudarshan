@@ -1,0 +1,72 @@
+<ShowPlanXML xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan" Version="1.613" Build="18.0.319.4206">
+    <BatchSequence>
+        <Batch>
+            <Statements>
+                <StmtSimple StatementText="SELECT * FROM [dbo].[SampleData] WHERE [Email]=@1" StatementId="1" StatementCompId="0" StatementType="SELECT" StatementSqlHandle="0x090000599DA7AEC7DB26781FE4C3B2DF66DE0000000000000000000000000000000000000000000000000000" DatabaseContextSettingsId="7" ParentObjectId="0" StatementParameterizationType="2" RetrievedFromCache="true" StatementSubTreeCost="0.0032831" StatementEstRows="1" SecurityPolicyApplied="false" StatementOptmLevel="TRIVIAL" QueryHash="0x1FC7C87638223738" QueryPlanHash="0xB6EC6F34E75A8723" CardinalityEstimationModelVersion="170">
+                    <StatementSetOptions QUOTED_IDENTIFIER="true" ARITHABORT="true" CONCAT_NULL_YIELDS_NULL="true" ANSI_NULLS="true" ANSI_PADDING="true" ANSI_WARNINGS="true" NUMERIC_ROUNDABORT="false"></StatementSetOptions>
+                    <QueryPlan DegreeOfParallelism="1" CachedPlanSize="24" CompileTime="1" CompileCPU="1" CompileMemory="224">
+                        <MemoryGrantInfo SerialRequiredMemory="0" SerialDesiredMemory="0" GrantedMemory="0" MaxUsedMemory="0"></MemoryGrantInfo>
+                        <OptimizerHardwareDependentProperties EstimatedAvailableMemoryGrant="314572" EstimatedPagesCached="39321" EstimatedAvailableDegreeOfParallelism="2" MaxCompileMemory="3665392"></OptimizerHardwareDependentProperties>
+                        <OptimizerStatsUsage>
+                            <StatisticsInfo LastUpdate="2026-12-15T12:11:01.02" ModificationCount="0" SamplingPercent="100" Statistics="[IX_SampleData_Email]" Table="[SampleData]" Schema="[dbo]" Database="[64c7e4d1-36bd-4765-8ecf-47b9fed47610]"></StatisticsInfo>
+                        </OptimizerStatsUsage>
+                        <QueryTimeStats ElapsedTime="0" CpuTime="0"></QueryTimeStats>
+                        <RelOp NodeId="0" PhysicalOp="Index Seek" LogicalOp="Index Seek" EstimateRows="1" EstimatedRowsRead="1" EstimateIO="0.003125" EstimateCPU="0.0001581" AvgRowSize="125" EstimatedTotalSubtreeCost="0.0032831" TableCardinality="100000" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
+                            <OutputList>
+                                <ColumnReference Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Column="UserId"></ColumnReference>
+                                <ColumnReference Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Column="Username"></ColumnReference>
+                                <ColumnReference Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Column="Email"></ColumnReference>
+                                <ColumnReference Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Column="Balance"></ColumnReference>
+                                <ColumnReference Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Column="CreatedAt"></ColumnReference>
+                            </OutputList>
+                            <RunTimeInformation>
+                                <RunTimeCountersPerThread Thread="0" ActualRows="1" Batches="0" ActualElapsedms="0" ActualCPUms="0" ActualScans="1" ActualLogicalReads="3" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualRowsRead="1" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row"></RunTimeCountersPerThread>
+                            </RunTimeInformation>
+                            <IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+                                <DefinedValues>
+                                    <DefinedValue>
+                                        <ColumnReference Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Column="UserId"></ColumnReference>
+                                    </DefinedValue>
+                                    <DefinedValue>
+                                        <ColumnReference Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Column="Username"></ColumnReference>
+                                    </DefinedValue>
+                                    <DefinedValue>
+                                        <ColumnReference Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Column="Email"></ColumnReference>
+                                    </DefinedValue>
+                                    <DefinedValue>
+                                        <ColumnReference Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Column="Balance"></ColumnReference>
+                                    </DefinedValue>
+                                    <DefinedValue>
+                                        <ColumnReference Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Column="CreatedAt"></ColumnReference>
+                                    </DefinedValue>
+                                </DefinedValues>
+                                <Object Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Index="[IX_SampleData_Email]" IndexKind="NonClustered" Storage="RowStore"></Object>
+                                <SeekPredicates>
+                                    <SeekPredicateNew>
+                                        <SeekKeys>
+                                            <Prefix ScanType="EQ">
+                                                <RangeColumns>
+                                                    <ColumnReference Database="[Quotes]" Schema="[dbo]" Table="[SampleData]" Column="Email"></ColumnReference>
+                                                </RangeColumns>
+                                                <RangeExpressions>
+                                                    <ScalarOperator ScalarString="[@1]">
+                                                        <Identifier>
+                                                            <ColumnReference Column="@1"></ColumnReference>
+                                                        </Identifier>
+                                                    </ScalarOperator>
+                                                </RangeExpressions>
+                                            </Prefix>
+                                        </SeekKeys>
+                                    </SeekPredicateNew>
+                                </SeekPredicates>
+                            </IndexScan>
+                        </RelOp>
+                        <ParameterList>
+                            <ColumnReference Column="@1" ParameterDataType="nvarchar(4000)" ParameterCompiledValue="N&apos;user75000@example.com&apos;" ParameterRuntimeValue="N&apos;user75000@example.com&apos;"></ColumnReference>
+                        </ParameterList>
+                    </QueryPlan>
+                </StmtSimple>
+            </Statements>
+        </Batch>
+    </BatchSequence>
+</ShowPlanXML>
