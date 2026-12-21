@@ -1,0 +1,25 @@
+<h1>Quotes</h1>
+
+<input
+  #search
+  type="search"
+  placeholder="Search by author or text"
+  aria-label="Search quotes"
+  [value]="searchTerm()"
+  (input)="searchTerm.set(search.value)"
+/>
+
+@if (quotes() === null) {
+  <p>Loading…</p>
+} @else {
+  <ul>
+    @for (quote of filteredQuotes(); track quote.id) {
+      <li>
+        <blockquote>{{ quote.text }}</blockquote>
+        <cite>— {{ quote.author }}</cite>
+      </li>
+    } @empty {
+      <li>No quotes found.</li>
+    }
+  </ul>
+}
