@@ -1,0 +1,6 @@
+:host { display: block; padding: 1rem; border: 1px solid #ddd; border-radius: 6px; }
+h2 { margin-top: 0; font-size: 1.1rem; }
+dt { font-weight: 600; }
+dd { margin: 0 0 0.5rem; }
+.error { color: #b00020; }
+.empty { color: #666; }

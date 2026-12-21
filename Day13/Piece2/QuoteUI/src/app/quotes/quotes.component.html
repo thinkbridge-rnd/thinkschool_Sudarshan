@@ -1,0 +1,62 @@
+<h1>Quotes</h1>
+
+<div class="layout">
+  <section class="list">
+    <input
+      #search
+      type="search"
+      placeholder="Search this page by author or text"
+      aria-label="Search quotes"
+      [value]="searchTerm()"
+      (input)="searchTerm.set(search.value)"
+    />
+
+    @if (listLoading()) {
+      <p>Loading quotes…</p>
+    } @else if (listError(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+      <button type="button" (click)="goToPage(page())">Retry</button>
+    } @else if (quotes().length === 0) {
+      <p class="empty">No quotes on page {{ page() }}.</p>
+    } @else {
+      <ul>
+        @for (quote of filteredQuotes(); track quote.id) {
+          <li>
+            <button
+              type="button"
+              [class.selected]="quote.id === selectedId()"
+              [attr.aria-pressed]="quote.id === selectedId()"
+              (click)="select(quote.id)"
+            >
+              <span class="text">{{ quote.text }}</span>
+              <span class="author">— {{ quote.author }}</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="empty">No quotes on this page match "{{ searchTerm() }}".</li>
+        }
+      </ul>
+    }
+
+    <nav class="pager">
+      <button type="button" [disabled]="page() === 1 || listLoading()" (click)="goToPage(page() - 1)">
+        Previous
+      </button>
+      <span>Page {{ page() }}</span>
+      <button type="button" [disabled]="!hasNextPage() || listLoading()" (click)="goToPage(page() + 1)">
+        Next
+      </button>
+    </nav>
+  </section>
+
+  @if (selectedId() !== null) {
+    <app-quote-detail
+      class="detail"
+      [quote]="selectedQuote()"
+      [loading]="detailLoading()"
+      [error]="detailError()"
+    />
+  } @else {
+    <p class="detail empty">Select a quote to see its details.</p>
+  }
+</div>

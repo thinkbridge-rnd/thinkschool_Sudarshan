@@ -1,0 +1,19 @@
+<section aria-live="polite">
+  <h2>Quote details</h2>
+  @if (loading()) {
+    <p>Loading quote…</p>
+  } @else if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (quote(); as q) {
+    <dl>
+      <dt>Id</dt>
+      <dd>{{ q.id }}</dd>
+      <dt>Author</dt>
+      <dd>{{ q.author }}</dd>
+      <dt>Text</dt>
+      <dd>{{ q.text }}</dd>
+    </dl>
+  } @else {
+    <p class="empty">Quote not found. It may have been deleted.</p>
+  }
+</section>
