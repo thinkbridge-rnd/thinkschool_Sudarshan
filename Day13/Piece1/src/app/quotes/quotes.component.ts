@@ -10,6 +10,7 @@ import { QuoteService } from './quote.service';
 })
 export class QuotesComponent {
   private readonly quoteService = inject(QuoteService);
+  readonly error = signal<string | null>(null);
 
   // API data; null until the first response arrives.
   readonly quotes = signal<Quote[] | null>(null);
@@ -33,12 +34,15 @@ export class QuotesComponent {
       .getQuotes(1, 10)
       .pipe(takeUntilDestroyed())
       .subscribe({
-        next: (quotes) => this.quotes.set(quotes),
-        error: (err) => {
-          console.error('Failed to load quotes', err);
-          this.quotes.set([]);
-        },
-      });
+      next: (quotes) => {
+        this.quotes.set(quotes);
+        this.error.set(null);
+      },
+      error: (err) => {
+        console.error('Failed to load quotes', err);
+        this.error.set('Unable to load quotes.');
+      },
+    });
 
     // Logging only: never writes to a signal.
     effect(() => {
