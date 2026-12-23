@@ -1,0 +1,33 @@
+<section class="card card--elevated stack detail-card" aria-live="polite">
+  <div class="cluster cluster--between">
+    <h2 class="detail-title">Quote details</h2>
+    @if (quote(); as q) {
+      <span class="badge">#{{ q.id }}</span>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="stack stack--sm" aria-busy="true">
+      <span class="sr-only">Loading quote…</span>
+      <span class="skeleton detail-skeleton" style="width: 95%"></span>
+      <span class="skeleton detail-skeleton" style="width: 80%"></span>
+      <span class="skeleton detail-skeleton" style="width: 55%"></span>
+      <span class="skeleton" style="width: 30%"></span>
+    </div>
+  } @else if (error(); as message) {
+    <div class="state state--error" role="alert">
+      <p class="state__title">Couldn't load this quote</p>
+      <p>{{ message }}</p>
+    </div>
+  } @else if (quote(); as q) {
+    <figure class="quote quote--feature detail-quote" [attr.data-size]="textSize()">
+      <blockquote class="quote__text">{{ q.text }}</blockquote>
+      <figcaption class="quote__author">{{ q.author }}</figcaption>
+    </figure>
+  } @else {
+    <div class="state">
+      <p class="state__title">Quote not found</p>
+      <p>It may have been deleted.</p>
+    </div>
+  }
+</section>

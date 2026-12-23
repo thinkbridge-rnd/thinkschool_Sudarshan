@@ -1,0 +1,360 @@
+﻿
+==================================================
+ package.json
+==================================================
+
+{
+  "name": "quote-ui",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test"
+  },
+  "private": true,
+  "packageManager": "npm@11.13.0",
+  "dependencies": {
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.34",
+    "@angular/cli": "^21.2.34",
+    "@angular/compiler-cli": "^21.2.0",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.2",
+    "vitest": "^4.0.8"
+  }
+}
+
+
+
+==================================================
+ angular.json
+==================================================
+
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "quote-ui": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "quote-ui:build:production"
+            },
+            "development": {
+              "buildTarget": "quote-ui:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    }
+  }
+}
+
+
+
+==================================================
+ proxy.conf.json
+==================================================
+
+{
+  "/api": {
+    "target": "http://localhost:5000",
+    "secure": false,
+    "changeOrigin": true
+  }
+}
+
+
+
+==================================================
+ src/main.ts
+==================================================
+
+import { bootstrapApplication } from '@angular/platform-browser';
+import { appConfig } from './app/app.config';
+import { App } from './app/app';
+
+bootstrapApplication(App, appConfig).catch((err) => console.error(err));
+
+
+
+==================================================
+ src/app/app.ts
+==================================================
+
+import { Component } from '@angular/core';
+import { QuotesComponent } from './quotes/quotes.component';
+
+@Component({
+  selector: 'app-root',
+  imports: [QuotesComponent],
+  template: '<app-quotes />',
+})
+export class App {}
+
+
+
+==================================================
+ src/app/app.config.ts
+==================================================
+
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient, withFetch } from '@angular/common/http';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideBrowserGlobalErrorListeners(), provideHttpClient(withFetch())],
+};
+
+
+
+==================================================
+ src/app/quotes/quote.model.ts
+==================================================
+
+// Fields of GET /api/quotes used by the UI. The backend returns the Quote
+// entity itself (camelCase), which also carries ownerId and ownerIssuer;
+// the UI does not need them.
+export interface Quote {
+  id: number;
+  author: string;
+  text: string;
+}
+
+
+
+==================================================
+ src/app/quotes/quote.service.ts
+==================================================
+
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Quote } from './quote.model';
+
+@Injectable({ providedIn: 'root' })
+export class QuoteService {
+  private readonly http = inject(HttpClient);
+
+  // Relative URL: in development the Angular dev server proxies /api to
+  // http://localhost:5000 (see proxy.conf.json), because the API sends no
+  // CORS headers.
+  private readonly baseUrl = '/api/quotes';
+
+  getQuotes(page = 1, size = 10): Observable<Quote[]> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<Quote[]>(this.baseUrl, { params });
+  }
+}
+
+
+
+==================================================
+ src/app/quotes/quotes.component.ts
+==================================================
+
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Quote } from './quote.model';
+import { QuoteService } from './quote.service';
+
+@Component({
+  selector: 'app-quotes',
+  templateUrl: './quotes.component.html',
+  styleUrl: './quotes.component.css',
+})
+export class QuotesComponent {
+  private readonly quoteService = inject(QuoteService);
+
+  // API data; null until the first response arrives.
+  readonly quotes = signal<Quote[] | null>(null);
+  // What the user typed in the search box.
+  readonly searchTerm = signal('');
+
+  // Derived from both signals: quotes whose author or text contains the term.
+  readonly filteredQuotes = computed(() => {
+    const quotes = this.quotes() ?? [];
+    const term = this.searchTerm().trim().toLowerCase();
+    if (!term) {
+      return quotes;
+    }
+    return quotes.filter(
+      (q) => q.author.toLowerCase().includes(term) || q.text.toLowerCase().includes(term),
+    );
+  });
+
+  constructor() {
+    this.quoteService
+      .getQuotes(1, 10)
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: (quotes) => this.quotes.set(quotes),
+        error: (err) => {
+          console.error('Failed to load quotes', err);
+          this.quotes.set([]);
+        },
+      });
+
+    // Logging only: never writes to a signal.
+    effect(() => {
+      const term = this.searchTerm();
+      if (term) {
+        console.log(`Search "${term}": ${this.filteredQuotes().length} match(es)`);
+      }
+    });
+  }
+}
+
+
+
+==================================================
+ src/app/quotes/quotes.component.html
+==================================================
+
+<h1>Quotes</h1>
+
+<input
+  #search
+  type="search"
+  placeholder="Search by author or text"
+  aria-label="Search quotes"
+  [value]="searchTerm()"
+  (input)="searchTerm.set(search.value)"
+/>
+
+@if (quotes() === null) {
+  <p>Loadingâ€¦</p>
+} @else {
+  <ul>
+    @for (quote of filteredQuotes(); track quote.id) {
+      <li>
+        <blockquote>{{ quote.text }}</blockquote>
+        <cite>â€” {{ quote.author }}</cite>
+      </li>
+    } @empty {
+      <li>No quotes found.</li>
+    }
+  </ul>
+}
+
+
+
+==================================================
+ src/app/quotes/quotes.component.css
+==================================================
+
+:host { display: block; max-width: 40rem; margin: 2rem auto; font-family: system-ui, sans-serif; }
+input { width: 100%; padding: 0.5rem; font-size: 1rem; box-sizing: border-box; }
+ul { list-style: none; padding: 0; }
+li { padding: 0.75rem 0; border-bottom: 1px solid #ddd; }
+blockquote { margin: 0 0 0.25rem; }
+
+
+
+==================================================
+ src/app/quotes/quotes.component.spec.ts
+==================================================
+
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { QuotesComponent } from './quotes.component';
+
+describe('QuotesComponent', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [QuotesComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('loads page 1 (size 10) and filters by author or text', () => {
+    const component = TestBed.createComponent(QuotesComponent).componentInstance;
+
+    // Test-only response: what the API would return for this request.
+    http.expectOne('/api/quotes?page=1&size=10').flush([
+      { id: 1, author: 'Ada', text: 'First' },
+      { id: 2, author: 'Grace', text: 'Second ada' },
+      { id: 3, author: 'Linus', text: 'Third' },
+    ]);
+
+    expect(component.filteredQuotes().length).toBe(3);
+    component.searchTerm.set('ADA');
+    expect(component.filteredQuotes().map((q) => q.id)).toEqual([1, 2]);
+  });
+});
+
+
