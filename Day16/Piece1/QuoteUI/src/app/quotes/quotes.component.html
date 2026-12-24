@@ -1,0 +1,167 @@
+<section class="page">
+  <header class="page-header">
+    <span class="page-header__eyebrow">Library</span>
+    <h1>Quotes</h1>
+    <p class="page-header__lead">Quotes are just unimaginable practical explaination of experiences...</p>
+  </header>
+
+  <div class="split">
+    <!--
+      #listTop is a "template reference variable". The component finds this
+      element with viewChild('listTop') and scrolls back to it after Next or
+      Previous.
+    -->
+    <section #listTop class="stack list-section" aria-label="Quote list">
+      <div class="field search-field">
+        <label class="sr-only" for="quote-search">Search quotes</label>
+        <!--
+          Typing searches after a short pause (see SEARCH_DEBOUNCE_MS);
+          Enter searches at once. The API searches every quote, not only
+          the ones on screen.
+        -->
+        <input
+          #search
+          id="quote-search"
+          class="input"
+          type="search"
+          placeholder="Search all quotes by author or text"
+          aria-describedby="quote-search-status"
+          [value]="searchTerm()"
+          (input)="onSearchInput(search.value)"
+          (keydown.enter)="applySearch(search.value)"
+        />
+        <span class="help-text" id="quote-search-status" aria-live="polite">
+          @if (searchPending()) {
+            Searching…
+          } @else if (isSearching()) {
+            Showing quotes that match “{{ activeSearch() }}”. Clear the box to browse all.
+          }
+        </span>
+      </div>
+
+      <!--
+        Skeletons only on the FIRST load, when there is nothing to show yet.
+        On Next / Previous the old quotes stay on screen (dimmed, see
+        .is-refreshing below) until the new ones arrive. Swapping 10 cards for
+        4 short skeletons made the page shrink and jump, which looked like a
+        full page reload.
+      -->
+      @if (listLoading() && quotes().length === 0) {
+        <ul class="list-plain stack" aria-busy="true" aria-label="Loading quotes">
+          @for (row of [1, 2, 3, 4]; track row) {
+            <li class="card card--flat stack stack--sm">
+              <span class="skeleton" style="width: 90%"></span>
+              <span class="skeleton" style="width: 60%"></span>
+              <span class="skeleton" style="width: 25%"></span>
+            </li>
+          }
+        </ul>
+      } @else if (listError(); as message) {
+        <div class="state state--error" role="alert">
+          <p class="state__title">Couldn't load quotes</p>
+          <p>{{ message }}</p>
+          <button type="button" class="btn btn--secondary" (click)="retry()">Try again</button>
+        </div>
+      } @else if (quotes().length === 0 && isSearching()) {
+        <div class="state">
+          <p class="state__title">No matches</p>
+          <p>No quote's author or text contains “{{ activeSearch() }}”. Try another word.</p>
+        </div>
+      } @else if (quotes().length === 0) {
+        <div class="state">
+          <p class="state__title">No quotes here</p>
+          <p>No quotes from row {{ offset() + 1 }} on. Try earlier quotes.</p>
+        </div>
+      } @else {
+        <!--
+          [class.is-refreshing] adds the CSS class only while the expression is
+          true: the current quotes fade back while the next ones load.
+          [attr.aria-busy] tells screen readers the list is updating.
+        -->
+        <ul
+          class="list-plain stack quote-list"
+          [class.is-refreshing]="listLoading()"
+          [attr.aria-busy]="listLoading()"
+        >
+          <!--
+            track quote.id: Angular keeps one DOM element per quote id. New ids
+            (a new page) get new <li> elements; animate.enter (built into
+            Angular 21, no animation library needed) adds the class
+            "quote-enter" to each new <li> so it fades in. The keyframes are in
+            quotes.component.css.
+          -->
+          @for (quote of quotes(); track quote.id) {
+            <li animate.enter="quote-enter">
+              <!--
+                A real link to quotes/:id, so it can be bookmarked or opened in
+                a new tab. routerLinkActive highlights the quote in the URL.
+              -->
+              <a
+                class="card card--interactive"
+                [routerLink]="['/quotes', quote.id]"
+                routerLinkActive="card--selected"
+                [ariaCurrentWhenActive]="true"
+                (click)="shuffleError.set(null)"
+              >
+                <span class="quote">
+                  <span class="quote__text">{{ quote.text }}</span>
+                  <span class="quote__author">{{ quote.author }}</span>
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+
+      <nav class="cluster cluster--between pager" aria-label="Pagination">
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="offset() === 0 || listLoading()"
+          (click)="previous()"
+        >
+          ← Previous
+        </button>
+        <span class="badge badge--neutral" aria-live="polite">
+          @if (!quotes().length) {
+            No quotes
+          } @else if (isSearching()) {
+            Results {{ offset() + 1 }}–{{ offset() + quotes().length }}
+          } @else {
+            Quotes {{ offset() + 1 }}–{{ offset() + quotes().length }}
+          }
+        </span>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="!hasNextPage() || listLoading()"
+          (click)="next()"
+        >
+          Next →
+        </button>
+      </nav>
+    </section>
+
+    <aside class="sticky-panel detail-slot" aria-label="Selected quote">
+      <!-- quotes/:id renders here (QuoteDetailComponent, see app.routes.ts). -->
+      <router-outlet (activate)="hasDetail.set(true)" (deactivate)="hasDetail.set(false)" />
+      @if (!hasDetail()) {
+        <div class="state detail-placeholder">
+          <p class="state__title">Pick a quote</p>
+          <p>Select any quote to read it here, or shuffle for a surprise.</p>
+        </div>
+      }
+      <button
+        type="button"
+        class="btn btn--primary btn--block shuffle-btn"
+        [attr.aria-busy]="shuffling()"
+        (click)="shuffle()"
+      >
+        {{ shuffling() ? 'Shuffling…' : 'Shuffle a random quote' }}
+      </button>
+      @if (shuffleError(); as message) {
+        <p class="alert alert--error" role="alert">{{ message }}</p>
+      }
+    </aside>
+  </div>
+</section>

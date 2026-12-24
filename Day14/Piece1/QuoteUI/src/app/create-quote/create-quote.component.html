@@ -1,0 +1,105 @@
+<section class="page page--narrow">
+  <header class="page-header">
+    <span class="page-header__eyebrow">Share</span>
+    <h1>Add a quote</h1>
+    <p class="page-header__lead">Keep words worth remembering, and who said them.</p>
+  </header>
+
+  <!-- The guard checked the token on entry; this covers a token that
+       expires while the page is open. -->
+  @if (auth.isAuthenticated()) {
+    <form
+      class="card card--elevated stack"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      [attr.aria-busy]="submitting()"
+      novalidate
+    >
+      @if (created(); as quote) {
+        <div class="alert alert--success stack stack--sm" role="status">
+          <span>Quote added.</span>
+          <figure class="quote">
+            <blockquote class="quote__text">{{ quote.text }}</blockquote>
+            <figcaption class="quote__author">{{ quote.author }}</figcaption>
+          </figure>
+        </div>
+      }
+      @if (error(); as message) {
+        <div class="alert alert--error" role="alert">{{ message }}</div>
+      }
+
+      <div class="field">
+        <label class="label" for="author">Author</label>
+        <input
+          #authorInput
+          class="input"
+          id="author"
+          type="text"
+          formControlName="author"
+          autocomplete="off"
+          [attr.aria-invalid]="showErrors('author')"
+          aria-describedby="author-help author-error"
+        />
+        <span class="help-text" id="author-help">
+          {{ form.controls.author.value.trim().length }} / {{ authorMaxLength }} characters
+        </span>
+        @if (showErrors('author')) {
+          <span class="error-text" id="author-error">
+            @if (form.controls.author.hasError('server')) {
+              {{ form.controls.author.getError('server') }}
+            } @else if (form.controls.author.hasError('maxlength')) {
+              Author must be at most {{ authorMaxLength }} characters.
+            } @else {
+              Enter the author's name.
+            }
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label class="label" for="text">Quote</label>
+        <textarea
+          #textInput
+          class="input"
+          id="text"
+          rows="5"
+          formControlName="text"
+          [attr.aria-invalid]="showErrors('text')"
+          aria-describedby="text-help text-error"
+          (keydown.control.enter)="submit()"
+          (keydown.meta.enter)="submit()"
+        ></textarea>
+        <span class="help-text" id="text-help">Press Ctrl+Enter (⌘+Enter on Mac) to add.</span>
+        @if (showErrors('text')) {
+          <span class="error-text" id="text-error">
+            @if (form.controls.text.hasError('server')) {
+              {{ form.controls.text.getError('server') }}
+            } @else {
+              Enter the quote text.
+            }
+          </span>
+        }
+      </div>
+
+      <div class="cluster">
+        <button class="btn btn--primary" type="submit" [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="spinner" aria-hidden="true"></span>
+            Adding…
+          } @else {
+            Add quote
+          }
+        </button>
+        <a class="btn btn--ghost" routerLink="/">Cancel</a>
+      </div>
+    </form>
+  } @else {
+    <div class="state state--error" role="alert">
+      <p class="state__title">Your session has expired</p>
+      <p>Sign in again to add a quote.</p>
+      <a class="btn btn--primary" routerLink="/login" [queryParams]="{ returnUrl: '/quotes/new' }">
+        Sign in
+      </a>
+    </div>
+  }
+</section>

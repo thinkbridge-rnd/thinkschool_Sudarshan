@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "https://quotes-api.nicebeach-96068b70.centralindia.azurecontainerapps.io/",
+    "secure": false,
+    "changeOrigin": true
+  }
+}
