@@ -1,0 +1,42 @@
+<section class="card card--elevated stack detail-card" aria-live="polite">
+  <div class="cluster cluster--between">
+    <h2 class="detail-title">Quote details</h2>
+    @if (quote(); as q) {
+      <span class="badge">#{{ q.id }}</span>
+    }
+  </div>
+
+  @if (quoteId() === undefined) {
+    <!-- Malformed address, e.g. /quotes/abc or /quotes/12/extra. No request was sent. -->
+    <div class="state">
+      <p class="state__title">Invalid quote link</p>
+      <p>This address does not lead to a quote. It should end in a number, such as /quotes/12.</p>
+      <a class="btn btn--secondary" routerLink="/quotes">Back to all quotes</a>
+    </div>
+  } @else if (loading()) {
+    <div class="stack stack--sm" aria-busy="true">
+      <span class="sr-only">Loading quote…</span>
+      <span class="skeleton detail-skeleton" style="width: 95%"></span>
+      <span class="skeleton detail-skeleton" style="width: 80%"></span>
+      <span class="skeleton detail-skeleton" style="width: 55%"></span>
+      <span class="skeleton" style="width: 30%"></span>
+    </div>
+  } @else if (error()?.kind === 'not-found') {
+    <div class="state">
+      <p class="state__title">Quote not found</p>
+      <p>Quote #{{ quoteId() }} does not exist. It may have been deleted.</p>
+      <a class="btn btn--secondary" routerLink="/quotes">Back to all quotes</a>
+    </div>
+  } @else if (error(); as err) {
+    <div class="state state--error" role="alert">
+      <p class="state__title">Couldn't load this quote</p>
+      <p>{{ err.message }}</p>
+      <button type="button" class="btn btn--secondary" (click)="retry()">Try again</button>
+    </div>
+  } @else if (quote(); as q) {
+    <figure class="quote quote--feature detail-quote" [attr.data-size]="textSize()">
+      <blockquote class="quote__text">{{ q.text }}</blockquote>
+      <figcaption class="quote__author">{{ q.author }}</figcaption>
+    </figure>
+  }
+</section>
