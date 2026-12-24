@@ -1,0 +1,138 @@
+/* =========================================================================
+   Design tokens: the single source of truth for every visual value.
+   Components use the SEMANTIC tokens (--color-text, --space-4, ...), never
+   raw hex values, so a re-theme only touches this file.
+   See DESIGN.md for the reasoning behind the palette and scale.
+   ========================================================================= */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- Palette primitives (light) --------------------------------------
+     Warm paper + ink for long reading, a calm deep teal for actions,
+     a muted terracotta accent for warmth and creativity.              */
+  --paper-50: #fffdf8;
+  --paper-100: #faf6ef;
+  --paper-200: #f3ede3;
+  --paper-300: #e8e0d4;
+  --ink-900: #2a2622;
+  --ink-600: #6b6158;
+  --ink-400: #8c8174;
+  --teal-700: #2e5e5a;
+  --teal-800: #244b48;
+  --teal-100: #e6efec;
+  --clay-600: #a85a30;
+  --clay-100: #f6e9df;
+  --red-700: #9e3b2f;
+  --red-100: #fbece8;
+
+  /* ---- Semantic colors ------------------------------------------------ */
+  --color-bg: var(--paper-100);
+  --color-surface: var(--paper-50);
+  --color-surface-sunken: var(--paper-200);
+  --color-border: var(--paper-300);
+  --color-border-strong: var(--ink-400); /* inputs: 3:1 against surface */
+
+  --color-text: var(--ink-900);
+  --color-text-muted: var(--ink-600);
+
+  --color-primary: var(--teal-700);
+  --color-primary-hover: var(--teal-800);
+  --color-primary-soft: var(--teal-100);
+  --color-on-primary: #ffffff;
+
+  --color-accent: var(--clay-600);
+  --color-accent-soft: var(--clay-100);
+
+  --color-danger: var(--red-700);
+  --color-danger-soft: var(--red-100);
+
+  --color-focus: color-mix(in srgb, var(--color-primary) 45%, transparent);
+
+  /* ---- Typography ------------------------------------------------------
+     Serif for reading (quotes, headings), sans for UI controls.        */
+  --font-serif: 'Lora', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Fluid modular scale (~1.25, major third). */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --text-3xl: clamp(1.875rem, 1.5rem + 1.8vw, 2.75rem);
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-reading: 1.7;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --measure: 65ch; /* comfortable line length for prose */
+
+  /* ---- Spacing (4px base) --------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* ---- Shape & depth -------------------------------------------------- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgb(42 38 34 / 0.06);
+  --shadow-md: 0 4px 14px rgb(42 38 34 / 0.08), 0 1px 3px rgb(42 38 34 / 0.05);
+  --shadow-lg: 0 12px 32px rgb(42 38 34 / 0.12);
+
+  /* ---- Layout --------------------------------------------------------- */
+  --container-max: 72rem;
+  --container-narrow: 28rem; /* login / register / single forms */
+  --header-height: 4rem;
+
+  /* ---- Icons (masks: colour comes from background) --------------------- */
+  --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  --icon-quote: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2zM5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z'/%3E%3C/svg%3E");
+
+  /* ---- Motion --------------------------------------------------------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Dark theme: same semantic names, re-pointed values. Warm, low-glare. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1b1917;
+    --color-surface: #24211e;
+    --color-surface-sunken: #1f1c1a;
+    --color-border: #38332f;
+    --color-border-strong: #7a7066;
+
+    --color-text: #ece5da;
+    --color-text-muted: #a9a094;
+
+    --color-primary: #86bdb3;
+    --color-primary-hover: #a1cfc6;
+    --color-primary-soft: #1f302d;
+    --color-on-primary: #0f1f1d;
+
+    --color-accent: #e2a47e;
+    --color-accent-soft: #33261e;
+
+    --color-danger: #f2968a;
+    --color-danger-soft: #3a2422;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-md: 0 4px 14px rgb(0 0 0 / 0.35);
+    --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.45);
+  }
+}
