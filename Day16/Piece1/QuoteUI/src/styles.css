@@ -1,0 +1,6 @@
+/* Global entry point. Order matters: tokens -> base -> layout -> components.
+   Add new shared layers here (e.g. utilities.css); see DESIGN.md. */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/layout.css';
+@import './styles/components.css';

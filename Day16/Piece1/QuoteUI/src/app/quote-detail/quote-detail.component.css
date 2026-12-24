@@ -1,0 +1,51 @@
+/* Layout unique to this component. Shared styles live in src/styles/. */
+:host { display: block; }
+
+/* A roomier reading card. Its width drives the type size (cqi units). */
+.detail-card {
+  container-type: inline-size;
+  min-height: 22rem;
+  --card-padding: var(--space-6);
+}
+
+.detail-title {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.detail-skeleton { height: 1.4em; }
+
+/* In the mobile bottom sheet, size to content instead. Only the card
+   scrolls, so the list page's shuffle button stays visible. (These :host
+   rules are here because the router creates this component, and the list's
+   scoped CSS does not reach it.) */
+@media (max-width: 899.98px) {
+  :host {
+    max-height: 50dvh;
+    overflow-y: auto;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+  .detail-card { min-height: 0; --card-padding: var(--space-5); }
+}
+
+/* The quote fills the space left in the card and sits centred in it. */
+.detail-quote {
+  flex: 1;
+  justify-content: center;
+}
+
+/* Fit by font size: bigger type for shorter quotes, scaled to card width. */
+.detail-quote[data-size='xl'] .quote__text { font-size: clamp(1.75rem, 8cqi, 2.75rem); line-height: 1.35; }
+.detail-quote[data-size='lg'] .quote__text { font-size: clamp(1.5rem, 6cqi, 2.125rem); line-height: 1.4; }
+.detail-quote[data-size='md'] .quote__text { font-size: clamp(1.25rem, 4.75cqi, 1.625rem); line-height: 1.5; }
+/* Long quotes: comfortable reading size, and the card stretches. */
+.detail-quote[data-size='sm'] .quote__text {
+  font-size: var(--text-lg);
+  font-style: normal;
+  line-height: var(--leading-reading);
+}
