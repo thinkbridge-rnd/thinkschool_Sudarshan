@@ -1,0 +1,6 @@
+[submodule "QuotesUI"]
+	path = QuotesUI
+	url = https://github.com/Gondalwad/QuotesUI.git
+[submodule "Quotes-API"]
+	path = Quotes-API
+	url = https://github.com/Gondalwad/Quotes-API.git
