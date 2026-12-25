@@ -1,0 +1,114 @@
+name: QuoteUI CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  RESOURCE_GROUP: rg-quotes-ui
+  SWA_NAME: swa-quotes-ui
+  GATEWAY_NAME: func-quotes-gateway-5317
+
+jobs:
+  check-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx ng test --watch=false
+      - run: npx ng build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist/quote-ui/browser
+
+  check-gateway:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gateway/package-lock.json
+      - run: npm ci --omit=dev
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gateway
+          path: gateway
+          include-hidden-files: true
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: [check-ui, check-gateway]
+    runs-on: ubuntu-latest
+    # Never cancel a deployment halfway; a newer one waits.
+    concurrency: production
+    permissions:
+      contents: read
+      id-token: write # lets azure/login use GitHub OIDC: no stored secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy gateway
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ env.GATEWAY_NAME }}
+          package: gateway
+
+      # Static Web Apps deploys with a token. It is read from Azure for this
+      # run only and masked in the log; it is not stored in GitHub.
+      - name: Get deployment token
+        id: swa
+        run: |
+          token=$(az staticwebapp secrets list -n "$SWA_NAME" -g "$RESOURCE_GROUP" --query properties.apiKey -o tsv)
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+          host=$(az staticwebapp show -n "$SWA_NAME" -g "$RESOURCE_GROUP" --query defaultHostname -o tsv)
+          echo "url=https://$host" >> "$GITHUB_OUTPUT"
+          gateway=$(az functionapp show -n "$GATEWAY_NAME" -g "$RESOURCE_GROUP" --query properties.defaultHostName -o tsv)
+          echo "gateway=https://$gateway" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy site
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          action: upload
+          azure_static_web_apps_api_token: ${{ steps.swa.outputs.token }}
+          app_location: site
+          skip_app_build: true
+
+      # Retries cover a cold gateway and a paused database.
+      - name: Smoke test
+        run: |
+          get() { curl -fsS --retry 6 --retry-delay 5 --retry-all-errors --max-time 100 "$@"; }
+          get "${{ steps.swa.outputs.url }}/quotes/12" | grep -q '<app-root'
+          get "${{ steps.swa.outputs.gateway }}/api/quotes?page=1&size=1" | grep -q '"id"'
+
+      - name: Lighthouse (performance >= 95)
+        run: npx -y @lhci/cli@0.18.0 autorun --collect.url="${{ steps.swa.outputs.url }}/quotes"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: lighthouse-report

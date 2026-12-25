@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "https://func-quotes-gateway-5317.azurewebsites.net",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

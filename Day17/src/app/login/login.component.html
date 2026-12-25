@@ -1,0 +1,95 @@
+<section class="page page--narrow">
+  <header class="page-header">
+    <span class="page-header__eyebrow">Welcome back</span>
+    <h1>Sign in</h1>
+    <p class="page-header__lead">Sign in to save quotes and build your collections.</p>
+  </header>
+
+  @if (auth.isAuthenticated()) {
+    <div class="card card--elevated stack">
+      <div class="alert alert--success" role="status">
+        You are signed in as <strong>{{ auth.userEmail() }}</strong>.
+      </div>
+      <button class="btn btn--secondary btn--block" type="button" (click)="logout()">
+        Sign out
+      </button>
+    </div>
+  } @else {
+    <form
+      class="card card--elevated stack"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      [attr.aria-busy]="loading()"
+      novalidate
+    >
+      @if (registeredEmail && !error()) {
+        <div class="alert alert--success" role="status">
+          Your account was created. Please sign in.
+        </div>
+      }
+      @if (auth.sessionExpired() && !error()) {
+        <div class="alert alert--error" role="alert">
+          Your session has expired. Please sign in again.
+        </div>
+      }
+      @if (error(); as message) {
+        <div class="alert alert--error" role="alert">{{ message }}</div>
+      }
+
+      <div class="field">
+        <label class="label" for="email">Email</label>
+        <input
+          class="input"
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          [attr.aria-invalid]="showErrors('email')"
+          aria-describedby="email-error"
+        />
+        @if (showErrors('email')) {
+          <span class="error-text" id="email-error">
+            @if (form.controls.email.hasError('required')) {
+              Enter your email address.
+            } @else if (form.controls.email.hasError('maxlength')) {
+              Email must be at most 254 characters.
+            } @else {
+              Enter a valid email address, like name&#64;example.com.
+            }
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label class="label" for="password">Password</label>
+        <input
+          class="input"
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          [attr.aria-invalid]="showErrors('password')"
+          aria-describedby="password-error"
+        />
+        @if (showErrors('password')) {
+          <span class="error-text" id="password-error">Enter your password.</span>
+        }
+      </div>
+
+      <button class="btn btn--primary btn--block" type="submit" [disabled]="loading()">
+        @if (loading()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Signing in…
+        } @else {
+          Sign in
+        }
+      </button>
+
+      <!-- preserve: keeps ?returnUrl= when switching pages. -->
+      <p class="text-muted">
+        New here?
+        <a routerLink="/register" queryParamsHandling="preserve">Create an account</a>
+      </p>
+    </form>
+  }
+</section>

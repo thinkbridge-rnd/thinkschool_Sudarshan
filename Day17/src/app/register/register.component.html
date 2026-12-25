@@ -1,0 +1,106 @@
+<section class="page page--narrow">
+  <header class="page-header">
+    <span class="page-header__eyebrow">Join in</span>
+    <h1>Create an account</h1>
+    <p class="page-header__lead">Save the quotes you love and add your own.</p>
+  </header>
+
+  <!-- submitting(): keep the form in place while the new user is signed in
+       and sent on, instead of flashing the "signed in" card. -->
+  @if (auth.isAuthenticated() && !registerForm().submitting()) {
+    <div class="card card--elevated stack">
+      <div class="alert alert--success" role="status">
+        You are signed in as <strong>{{ auth.userEmail() }}</strong>.
+      </div>
+      <a class="btn btn--secondary btn--block" routerLink="/quotes">Browse quotes</a>
+    </div>
+  } @else {
+    @let email = registerForm.email;
+    @let password = registerForm.password;
+    @let confirmPassword = registerForm.confirmPassword;
+
+    <form
+      class="card card--elevated stack"
+      [formRoot]="registerForm"
+      [attr.aria-busy]="registerForm().submitting()"
+    >
+      @if (error(); as message) {
+        <div class="alert alert--error" role="alert">{{ message }}</div>
+      }
+
+      <div class="field">
+        <label class="label" for="email">Email</label>
+        <input
+          class="input"
+          id="email"
+          type="email"
+          [formField]="email"
+          autocomplete="email"
+          [attr.aria-invalid]="showErrors('email')"
+          aria-describedby="email-error"
+        />
+        @if (showErrors('email')) {
+          <span class="error-text" id="email-error" role="alert">
+            {{ email().errors()[0].message }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label class="label" for="password">Password</label>
+        <input
+          class="input"
+          id="password"
+          type="password"
+          [formField]="password"
+          autocomplete="new-password"
+          [attr.aria-invalid]="showErrors('password')"
+          aria-describedby="password-help password-error"
+        />
+        <span class="help-text" id="password-help">
+          At least {{ passwordMinLength }} characters.
+        </span>
+        @if (showErrors('password')) {
+          <span class="error-text" id="password-error">{{ password().errors()[0].message }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label class="label" for="confirm-password">Confirm password</label>
+        <input
+          class="input"
+          id="confirm-password"
+          type="password"
+          [formField]="confirmPassword"
+          autocomplete="new-password"
+          [attr.aria-invalid]="showErrors('confirmPassword')"
+          aria-describedby="confirm-password-error"
+        />
+        @if (showErrors('confirmPassword')) {
+          <span class="error-text" id="confirm-password-error">
+            {{ confirmPassword().errors()[0].message }}
+          </span>
+        }
+      </div>
+
+      <button
+        class="btn btn--primary btn--block"
+        type="submit"
+        [disabled]="registerForm().submitting()"
+      >
+        @if (registerForm().submitting()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Creating account…
+        } @else {
+          Create account
+        }
+      </button>
+
+      <!-- preserve: keeps ?returnUrl= when switching pages. -->
+      <p class="text-muted">
+        Already have an account?
+        <a routerLink="/login" queryParamsHandling="preserve">Sign in</a>
+      </p>
+    </form>
+  }
+</section>

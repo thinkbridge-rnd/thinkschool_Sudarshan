@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Quotes · Words worth keeping</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Read, search and collect quotes worth keeping." />
+    <meta name="theme-color" content="#faf6ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1917" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <!-- Inter (UI sans) and Lora (reading serif), see styles/fonts.css. -->
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- On the quotes list, request the first (random) page of quotes now
+         instead of after the app has loaded. QuotesStore asks for the same
+         URL and the browser reuses this response: see landing-page.ts. The
+         host must match environment.production.ts, and 3900 is
+         RANDOM_ROW_MAX / 10. -->
+    <script>
+      if (/^\/(quotes(\/\d+)?)?$/.test(location.pathname) && location.hostname !== 'localhost') {
+        window.landingQuotesPage = 1 + Math.floor(Math.random() * 3900);
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'fetch';
+        link.crossOrigin = 'anonymous';
+        link.href =
+          'https://func-quotes-gateway-5317.azurewebsites.net/api/quotes?page=' +
+          window.landingQuotesPage +
+          '&size=10';
+        document.head.append(link);
+      }
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>
