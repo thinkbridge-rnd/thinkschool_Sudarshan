@@ -1,0 +1,21 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+
+# Node.js dependencies
+node_modules/
+
+# Environment files
+.env
+.env.*
+!.env.example
+**/TestResults/
+CoverageReport/
+quotes.db
+CoverageResults/
+quotes.db-wal
+quotes.db-shm
+.azure
+misc
+refresh.json
+scripts/servicebus/
