@@ -1,0 +1,32 @@
+# .NET: build and test output, created again by every build
+bin/
+obj/
+TestResults/
+coverage*/
+*.user
+
+# Angular and Node.js: installed packages and build output
+node_modules/
+dist/
+.angular/
+
+# Editors and operating systems: personal files that differ per developer
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local settings and secrets: once committed, a secret stays in the history
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+*.pfx
+*.key
+
+# Data Protection keys (planned: they encrypt the webhook signing secrets)
+.keys/
+
+# Logs can contain personal data
+*.log

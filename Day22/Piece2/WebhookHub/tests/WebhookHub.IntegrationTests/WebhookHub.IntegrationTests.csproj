@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Runs the real API in memory, including routing and middleware. -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.*" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <!-- A real SQL Server, because locks and unique indexes differ in an in-memory database. -->
+    <PackageReference Include="Testcontainers.MsSql" Version="4.*" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- The host brings in all modules, so the tests run the same application as production. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WebhookHub.Api\WebhookHub.Api.csproj" />
+  </ItemGroup>
+
+</Project>

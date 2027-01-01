@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Gives this class library the ASP.NET Core types, because a module maps its own endpoints. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- Needed to check that an application belongs to the signed-in user. -->
+  <ItemGroup>
+    <ProjectReference Include="..\WebhookHub.Identity\WebhookHub.Identity.csproj" />
+  </ItemGroup>
+
+  <!-- Module types are internal to hide them from other modules, but tests still need them. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="WebhookHub.UnitTests" />
+    <InternalsVisibleTo Include="WebhookHub.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

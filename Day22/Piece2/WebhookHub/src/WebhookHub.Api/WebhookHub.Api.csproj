@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Only the host knows every module, because it has to start them together. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Modules\WebhookHub.Identity\WebhookHub.Identity.csproj" />
+    <ProjectReference Include="..\Modules\WebhookHub.Subscriptions\WebhookHub.Subscriptions.csproj" />
+    <ProjectReference Include="..\Modules\WebhookHub.Delivery\WebhookHub.Delivery.csproj" />
+  </ItemGroup>
+
+</Project>

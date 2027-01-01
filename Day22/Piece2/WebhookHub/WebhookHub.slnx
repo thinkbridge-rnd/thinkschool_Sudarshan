@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WebhookHub.Api/WebhookHub.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/WebhookHub.Delivery/WebhookHub.Delivery.csproj" />
+    <Project Path="src/Modules/WebhookHub.Identity/WebhookHub.Identity.csproj" />
+    <Project Path="src/Modules/WebhookHub.Subscriptions/WebhookHub.Subscriptions.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WebhookHub.IntegrationTests/WebhookHub.IntegrationTests.csproj" />
+    <Project Path="tests/WebhookHub.UnitTests/WebhookHub.UnitTests.csproj" />
+  </Folder>
+</Solution>

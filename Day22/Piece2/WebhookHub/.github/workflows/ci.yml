@@ -1,0 +1,51 @@
+name: CI
+
+# Pull requests are checked before merging, and main again after merging.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The jobs only read the code, so the token gets no more access than that.
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request replaces the running build.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Two jobs, so backend and frontend run at the same time and fail separately.
+jobs:
+  backend:
+    runs-on: ubuntu-latest # has Docker, which Testcontainers needs
+    timeout-minutes: 15 # stops a hanging test or container
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      # Separate steps, so the log shows at once whether restore, build or tests failed.
+      - run: dotnet restore WebhookHub.slnx
+      - run: dotnet build WebhookHub.slnx --configuration Release --no-restore
+      - run: dotnet test WebhookHub.slnx --configuration Release --no-build
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          # Needed because the lock file is not in the repository root.
+          cache-dependency-path: web/package-lock.json
+      # "ci" installs exactly what the lock file says, unlike "install".
+      - run: npm ci
+      # Without --watch=false the tests could wait for file changes forever.
+      - run: npm test -- --watch=false
+      - run: npm run build

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Gives this class library the ASP.NET Core types, because a module maps its own endpoints. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- Needed to check API keys and ownership (Identity) and to find destinations
+       (Subscriptions). Neither may reference Delivery back: a cycle does not compile. -->
+  <ItemGroup>
+    <ProjectReference Include="..\WebhookHub.Identity\WebhookHub.Identity.csproj" />
+    <ProjectReference Include="..\WebhookHub.Subscriptions\WebhookHub.Subscriptions.csproj" />
+  </ItemGroup>
+
+  <!-- Module types are internal to hide them from other modules, but tests still need them. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="WebhookHub.UnitTests" />
+    <InternalsVisibleTo Include="WebhookHub.IntegrationTests" />
+  </ItemGroup>
+
+</Project>
